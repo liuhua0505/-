@@ -1,0 +1,240 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>牛神币查询系统</title>
+    <style>
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .search-box {
+            display: flex;
+            margin-bottom: 30px;
+        }
+        #nameInput {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px 0 0 5px;
+            font-size: 16px;
+        }
+        #searchBtn {
+            padding: 12px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 0 5px 5px 0;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        #searchBtn:hover {
+            background-color: #45a049;
+        }
+        .result {
+            text-align: center;
+            padding: 20px;
+            border-radius: 5px;
+            display: none;
+        }
+        .success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .coins {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff6600;
+            margin: 10px 0;
+        }
+        .title {
+            font-size: 20px;
+            color: #0066cc;
+            margin: 10px 0;
+        }
+        .instructions {
+            background-color: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        .loading {
+            text-align: center;
+            display: none;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 2s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .download-section {
+            margin-top: 30px;
+            padding: 15px;
+            background-color: #fff3cd;
+            border-radius: 5px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🐮牛神币查询系统</h1>
+
+        <div class="instructions">
+            <p><strong>使用说明：</strong></p>
+            <p>1. 在下方输入框中输入您的真实姓名</p>
+            <p>2. 点击"查询"按钮查看您的牛神币数量和称号</p>
+            <p>3. 支持模糊搜索，输入部分姓名也可查询</p>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="nameInput" placeholder="请输入您的姓名..." autocomplete="off">
+            <button id="searchBtn">🔍 查询</button>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>查询中...</p>
+        </div>
+
+        <div id="result" class="result"></div>
+
+        <div class="download-section">
+            <p><strong>提示：</strong>您可以将此页面保存到桌面，方便随时查询</p>
+            <p>右键点击页面 → 选择"另存为"即可保存</p>
+        </div>
+    </div>
+
+    <script>
+        // 内嵌的学生数据
+        const studentData = [{'name': '孟芝羽', 'coins': 65.0, 'title': '🐉牛天帝'}, {'name': '丁心怡', 'coins': 64.0, 'title': '🐉牛天帝'}, {'name': '喆元', 'coins': 59.0, 'title': '👑牛魔王'}, {'name': '王俞俊博', 'coins': 59.0, 'title': '👑牛魔王'}, {'name': '戈语涵', 'coins': 59.0, 'title': '👑牛魔王'}, {'name': '金成意', 'coins': 58.0, 'title': '👑牛魔王'}, {'name': '可乐', 'coins': 58.0, 'title': '👑牛魔王'}, {'name': '陈诗成', 'coins': 57.0, 'title': '👑牛魔王'}, {'name': '蒋雨轩', 'coins': 56.0, 'title': '👑牛魔王'}, {'name': '小雨', 'coins': 56.0, 'title': '👑牛魔王'}, {'name': '丞俊', 'coins': 56.0, 'title': '👑牛魔王'}, {'name': '琪琪', 'coins': 55.0, 'title': '👑牛魔王'}, {'name': '黄奕宁', 'coins': 55.0, 'title': '👑牛魔王'}, {'name': '恩恩', 'coins': 55.0, 'title': '👑牛魔王'}, {'name': '王宣文', 'coins': 55.0, 'title': '👑牛魔王'}, {'name': 'yoyo', 'coins': 55.0, 'title': '👑牛魔王'}, {'name': '韩王', 'coins': 55.0, 'title': '👑牛魔王'}, {'name': '翁馨', 'coins': 55.0, 'title': '👑牛魔王'}, {'name': '邓皓轩', 'coins': 55.0, 'title': '👑牛魔王'}, {'name': '孟琪', 'coins': 54.0, 'title': '👑牛魔王'}, {'name': '王鹏博', 'coins': 54.0, 'title': '👑牛魔王'}, {'name': 'James Han', 'coins': 54.0, 'title': '👑牛魔王'}, {'name': '苏高剑', 'coins': 54.0, 'title': '👑牛魔王'}, {'name': '石开元~', 'coins': 54.0, 'title': '👑牛魔王'}, {'name': '畅畅', 'coins': 54.0, 'title': '👑牛魔王'}, {'name': '胤丞', 'coins': 54.0, 'title': '👑牛魔王'}, {'name': '邓之', 'coins': 53.0, 'title': '👑牛魔王'}, {'name': '李佳融', 'coins': 53.0, 'title': '👑牛魔王'}, {'name': '逸杰', 'coins': 53.0, 'title': '👑牛魔王'}, {'name': '🏆张渤昊', 'coins': 53.0, 'title': '👑牛魔王'}, {'name': '可喜', 'coins': 53.0, 'title': '👑牛魔王'}, {'name': '元博', 'coins': 53.0, 'title': '👑牛魔王'}, {'name': '郭子辰', 'coins': 53.0, 'title': '👑牛魔王'}, {'name': '曾靖雄', 'coins': 53.0, 'title': '👑牛魔王'}, {'name': '刘廷益', 'coins': 53.0, 'title': '👑牛魔王'}, {'name': '辰轩', 'coins': 53.0, 'title': '👑牛魔王'}, {'name': '陈沵然', 'coins': 53.0, 'title': '👑牛魔王'}, {'name': '周子涵', 'coins': 53.0, 'title': '👑牛魔王'}, {'name': '周雅静', 'coins': 52.0, 'title': '👑牛魔王'}, {'name': 'Lisa', 'coins': 52.0, 'title': '👑牛魔王'}, {'name': '曲厚丞', 'coins': 52.0, 'title': '👑牛魔王'}, {'name': '李沐哲', 'coins': 52.0, 'title': '👑牛魔王'}, {'name': '刘彩晨', 'coins': 52.0, 'title': '👑牛魔王'}, {'name': '王维熙', 'coins': 52.0, 'title': '👑牛魔王'}, {'name': '高一', 'coins': 52.0, 'title': '👑牛魔王'}, {'name': '韩雨澄', 'coins': 52.0, 'title': '👑牛魔王'}, {'name': '赵子韩', 'coins': 52.0, 'title': '👑牛魔王'}, {'name': '龙要领', 'coins': 52.0, 'title': '👑牛魔王'}, {'name': '傅钲媛', 'coins': 52.0, 'title': '👑牛魔王'}, {'name': '涛涛', 'coins': 52.0, 'title': '👑牛魔王'}, {'name': '周思言', 'coins': 51.0, 'title': '👑牛魔王'}, {'name': '熊一鸣', 'coins': 51.0, 'title': '👑牛魔王'}, {'name': '陈亭杉', 'coins': 51.0, 'title': '👑牛魔王'}, {'name': '可心', 'coins': 51.0, 'title': '👑牛魔王'}, {'name': '邓远航', 'coins': 51.0, 'title': '👑牛魔王'}, {'name': '雨涵', 'coins': 51.0, 'title': '👑牛魔王'}, {'name': '王铭漪', 'coins': 51.0, 'title': '👑牛魔王'}, {'name': '夏星彤', 'coins': 51.0, 'title': '👑牛魔王'}, {'name': '宁宁', 'coins': 50.0, 'title': '👑牛魔王'}, {'name': '梓琳...', 'coins': 50.0, 'title': '👑牛魔王'}, {'name': '刘一瑶', 'coins': 50.0, 'title': '👑牛魔王'}, {'name': '朱彦泽', 'coins': 50.0, 'title': '👑牛魔王'}, {'name': '文博', 'coins': 50.0, 'title': '👑牛魔王'}, {'name': '福星', 'coins': 50.0, 'title': '👑牛魔王'}, {'name': '王雯智', 'coins': 49.0, 'title': '🏆超级牛神'}, {'name': '小雨', 'coins': 49.0, 'title': '🏆超级牛神'}, {'name': '李东键', 'coins': 49.0, 'title': '🏆超级牛神'}, {'name': '史思源', 'coins': 49.0, 'title': '🏆超级牛神'}, {'name': '婧婧', 'coins': 49.0, 'title': '🏆超级牛神'}, {'name': '陈烁雅', 'coins': 49.0, 'title': '🏆超级牛神'}, {'name': '玥玥', 'coins': 48.0, 'title': '🏆超级牛神'}, {'name': '朱志坤', 'coins': 48.0, 'title': '🏆超级牛神'}, {'name': '佘汶慧', 'coins': 48.0, 'title': '🏆超级牛神'}, {'name': '王粟', 'coins': 48.0, 'title': '🏆超级牛神'}, {'name': '张皓泽', 'coins': 48.0, 'title': '🏆超级牛神'}, {'name': '天天', 'coins': 48.0, 'title': '🏆超级牛神'}, {'name': '张梓轩', 'coins': 48.0, 'title': '🏆超级牛神'}, {'name': '尚一', 'coins': 47.0, 'title': '🏆超级牛神'}, {'name': '王馨予', 'coins': 47.0, 'title': '🏆超级牛神'}, {'name': '王茂羽', 'coins': 47.0, 'title': '🏆超级牛神'}, {'name': '薛媛月', 'coins': 47.0, 'title': '🏆超级牛神'}, {'name': '秋韵', 'coins': 47.0, 'title': '🏆超级牛神'}, {'name': '苏晨旭', 'coins': 47.0, 'title': '🏆超级牛神'}, {'name': '李铭宇', 'coins': 47.0, 'title': '🏆超级牛神'}, {'name': '羽彤', 'coins': 47.0, 'title': '🏆超级牛神'}, {'name': '颜欣瞳', 'coins': 47.0, 'title': '🏆超级牛神'}, {'name': '咩咩', 'coins': 46.0, 'title': '🏆超级牛神'}, {'name': '唐海唐洋', 'coins': 46.0, 'title': '🏆超级牛神'}, {'name': '邓渊文', 'coins': 46.0, 'title': '🏆超级牛神'}, {'name': '种念晨', 'coins': 46.0, 'title': '🏆超级牛神'}, {'name': '肖乐天', 'coins': 46.0, 'title': '🏆超级牛神'}, {'name': '曦曦', 'coins': 46.0, 'title': '🏆超级牛神'}, {'name': '兰文婷', 'coins': 46.0, 'title': '🏆超级牛神'}, {'name': '林弘毅', 'coins': 46.0, 'title': '🏆超级牛神'}, {'name': '裴婉彤', 'coins': 46.0, 'title': '🏆超级牛神'}, {'name': '陈嘉倩', 'coins': 46.0, 'title': '🏆超级牛神'}, {'name': '王锦峰', 'coins': 46.0, 'title': '🏆超级牛神'}, {'name': '孙铭泽', 'coins': 46.0, 'title': '🏆超级牛神'}, {'name': '乐晞', 'coins': 46.0, 'title': '🏆超级牛神'}, {'name': '李昊宸', 'coins': 46.0, 'title': '🏆超级牛神'}, {'name': '岳岳', 'coins': 46.0, 'title': '🏆超级牛神'}, {'name': '周诗瑶', 'coins': 45.0, 'title': '🏆超级牛神'}, {'name': '谢金辰', 'coins': 45.0, 'title': '🏆超级牛神'}, {'name': '李宇桐', 'coins': 45.0, 'title': '🏆超级牛神'}, {'name': '轩轩', 'coins': 45.0, 'title': '🏆超级牛神'}, {'name': '郭梓辰', 'coins': 45.0, 'title': '🏆超级牛神'}, {'name': '黄紫桐', 'coins': 45.0, 'title': '🏆超级牛神'}, {'name': '梁心', 'coins': 45.0, 'title': '🏆超级牛神'}, {'name': '武轩霆', 'coins': 45.0, 'title': '🏆超级牛神'}, {'name': '崔轩赫', 'coins': 45.0, 'title': '🏆超级牛神'}, {'name': '孙浩宇', 'coins': 45.0, 'title': '🏆超级牛神'}, {'name': '小善', 'coins': 45.0, 'title': '🏆超级牛神'}, {'name': '张馨雅', 'coins': 45.0, 'title': '🏆超级牛神'}, {'name': '师若桓', 'coins': 45.0, 'title': '🏆超级牛神'}, {'name': '杨静怡', 'coins': 45.0, 'title': '🏆超级牛神'}, {'name': '宜菡宜萱', 'coins': 45.0, 'title': '🏆超级牛神'}, {'name': '黄祉媛', 'coins': 45.0, 'title': '🏆超级牛神'}, {'name': '杨知行', 'coins': 45.0, 'title': '🏆超级牛神'}, {'name': '叶晴予', 'coins': 44.0, 'title': '🏆超级牛神'}, {'name': '陈思羽', 'coins': 44.0, 'title': '🏆超级牛神'}, {'name': '周子蜀', 'coins': 44.0, 'title': '🏆超级牛神'}, {'name': '于子竣', 'coins': 44.0, 'title': '🏆超级牛神'}, {'name': '周佳玲', 'coins': 44.0, 'title': '🏆超级牛神'}, {'name': 'Kevin02', 'coins': 44.0, 'title': '🏆超级牛神'}, {'name': '范佳佳', 'coins': 44.0, 'title': '🏆超级牛神'}, {'name': '李小铭', 'coins': 44.0, 'title': '🏆超级牛神'}, {'name': '俊麟', 'coins': 44.0, 'title': '🏆超级牛神'}, {'name': '范芷溪', 'coins': 44.0, 'title': '🏆超级牛神'}, {'name': '冯俊喆', 'coins': 44.0, 'title': '🏆超级牛神'}, {'name': '吕书豪', 'coins': 44.0, 'title': '🏆超级牛神'}, {'name': '崔之译', 'coins': 44.0, 'title': '🏆超级牛神'}, {'name': '王瑞哲', 'coins': 43.0, 'title': '🏆超级牛神'}, {'name': '关何凡', 'coins': 43.0, 'title': '🏆超级牛神'}, {'name': '李悦睿👑', 'coins': 43.0, 'title': '🏆超级牛神'}, {'name': '丁依晨', 'coins': 43.0, 'title': '🏆超级牛神'}, {'name': '傅显雅。', 'coins': 43.0, 'title': '🏆超级牛神'}, {'name': '汤曹睿', 'coins': 43.0, 'title': '🏆超级牛神'}, {'name': '花花', 'coins': 43.0, 'title': '🏆超级牛神'}, {'name': '佑佑', 'coins': 43.0, 'title': '🏆超级牛神'}, {'name': '佳蓉', 'coins': 43.0, 'title': '🏆超级牛神'}, {'name': '张弛', 'coins': 43.0, 'title': '🏆超级牛神'}, {'name': '武鑫昊', 'coins': 43.0, 'title': '🏆超级牛神'}, {'name': '徐嘉萱', 'coins': 43.0, 'title': '🏆超级牛神'}, {'name': '朱子瑜', 'coins': 43.0, 'title': '🏆超级牛神'}, {'name': '🏆轩轩', 'coins': 43.0, 'title': '🏆超级牛神'}, {'name': '云腾', 'coins': 43.0, 'title': '🏆超级牛神'}, {'name': '林圣杰', 'coins': 42.0, 'title': '🏆超级牛神'}, {'name': '梁妙楦', 'coins': 42.0, 'title': '🏆超级牛神'}, {'name': '曲斯琪', 'coins': 42.0, 'title': '🏆超级牛神'}, {'name': '马浩凯1', 'coins': 42.0, 'title': '🏆超级牛神'}, {'name': '聪聪', 'coins': 42.0, 'title': '🏆超级牛神'}, {'name': '李金宝', 'coins': 42.0, 'title': '🏆超级牛神'}, {'name': '多多', 'coins': 42.0, 'title': '🏆超级牛神'}, {'name': '朱玉霖', 'coins': 42.0, 'title': '🏆超级牛神'}, {'name': '林佑怡', 'coins': 42.0, 'title': '🏆超级牛神'}, {'name': '智瀚', 'coins': 42.0, 'title': '🏆超级牛神'}, {'name': '周嘉浩', 'coins': 42.0, 'title': '🏆超级牛神'}, {'name': '焦天祺', 'coins': 42.0, 'title': '🏆超级牛神'}, {'name': '白梓萌', 'coins': 42.0, 'title': '🏆超级牛神'}, {'name': '小武3', 'coins': 41.0, 'title': '🏆超级牛神'}, {'name': '⭐郭乐悦', 'coins': 41.0, 'title': '🏆超级牛神'}, {'name': '熊婉彤', 'coins': 41.0, 'title': '🏆超级牛神'}, {'name': '火星', 'coins': 41.0, 'title': '🏆超级牛神'}, {'name': '小太阳', 'coins': 41.0, 'title': '🏆超级牛神'}, {'name': '甜甜', 'coins': 41.0, 'title': '🏆超级牛神'}, {'name': '彤彤', 'coins': 41.0, 'title': '🏆超级牛神'}, {'name': '黄子铭', 'coins': 41.0, 'title': '🏆超级牛神'}, {'name': '李旭森', 'coins': 41.0, 'title': '🏆超级牛神'}, {'name': '聂熙沄', 'coins': 41.0, 'title': '🏆超级牛神'}, {'name': '舒窈', 'coins': 41.0, 'title': '🏆超级牛神'}, {'name': '思成', 'coins': 40.0, 'title': '🏆超级牛神'}, {'name': '书华', 'coins': 40.0, 'title': '🏆超级牛神'}, {'name': '滑悦汐', 'coins': 40.0, 'title': '🏆超级牛神'}, {'name': '章俊浩', 'coins': 40.0, 'title': '🏆超级牛神'}, {'name': '华子宁', 'coins': 40.0, 'title': '🏆超级牛神'}, {'name': '吴佩弦', 'coins': 40.0, 'title': '🏆超级牛神'}, {'name': '邱浏洋', 'coins': 40.0, 'title': '🏆超级牛神'}, {'name': '李忆菡', 'coins': 40.0, 'title': '🏆超级牛神'}, {'name': '刘宗灵', 'coins': 40.0, 'title': '🏆超级牛神'}, {'name': '黄尹婷', 'coins': 40.0, 'title': '🏆超级牛神'}, {'name': '何思远', 'coins': 40.0, 'title': '🏆超级牛神'}, {'name': '赵若辰', 'coins': 40.0, 'title': '🏆超级牛神'}, {'name': '杉杉', 'coins': 40.0, 'title': '🏆超级牛神'}, {'name': '付智雷', 'coins': 40.0, 'title': '🏆超级牛神'}, {'name': '余思睿', 'coins': 39.0, 'title': '🥇牛神'}, {'name': '温百轩', 'coins': 39.0, 'title': '🥇牛神'}, {'name': '杨绍宇.', 'coins': 39.0, 'title': '🥇牛神'}, {'name': '王羿骁', 'coins': 39.0, 'title': '🥇牛神'}, {'name': '伊伊', 'coins': 39.0, 'title': '🥇牛神'}, {'name': '刘业童', 'coins': 39.0, 'title': '🥇牛神'}, {'name': '赵雅婷', 'coins': 39.0, 'title': '🥇牛神'}, {'name': '天朗', 'coins': 39.0, 'title': '🥇牛神'}, {'name': '罗江睿', 'coins': 39.0, 'title': '🥇牛神'}, {'name': '高若菡', 'coins': 39.0, 'title': '🥇牛神'}, {'name': '卢梦琪', 'coins': 39.0, 'title': '🥇牛神'}, {'name': '许洛', 'coins': 38.0, 'title': '🥇牛神'}, {'name': '代地藻', 'coins': 38.0, 'title': '🥇牛神'}, {'name': '徐铭洋', 'coins': 38.0, 'title': '🥇牛神'}, {'name': '徐功泽', 'coins': 38.0, 'title': '🥇牛神'}, {'name': '马誉源', 'coins': 38.0, 'title': '🥇牛神'}, {'name': '张轩豪', 'coins': 38.0, 'title': '🥇牛神'}, {'name': '段言璐', 'coins': 38.0, 'title': '🥇牛神'}, {'name': '李田心', 'coins': 38.0, 'title': '🥇牛神'}, {'name': '李明泽', 'coins': 38.0, 'title': '🥇牛神'}, {'name': '赵敬泽', 'coins': 38.0, 'title': '🥇牛神'}, {'name': '刘书羽', 'coins': 37.0, 'title': '🥇牛神'}, {'name': '阙陈家荣', 'coins': 37.0, 'title': '🥇牛神'}, {'name': '张琪悦', 'coins': 37.0, 'title': '🥇牛神'}, {'name': '张圣然', 'coins': 36.0, 'title': '🥇牛神'}, {'name': '卢泽睿', 'coins': 36.0, 'title': '🥇牛神'}, {'name': '陈雨升', 'coins': 36.0, 'title': '🥇牛神'}, {'name': '朱奕宇', 'coins': 36.0, 'title': '🥇牛神'}, {'name': '星辰', 'coins': 36.0, 'title': '🥇牛神'}, {'name': '邓诗莹', 'coins': 36.0, 'title': '🥇牛神'}, {'name': '何静琳', 'coins': 36.0, 'title': '🥇牛神'}, {'name': '肖楚航', 'coins': 35.0, 'title': '🥇牛神'}, {'name': '陈思桐💚', 'coins': 35.0, 'title': '🥇牛神'}, {'name': '浩浩', 'coins': 35.0, 'title': '🥇牛神'}, {'name': '肖安洋', 'coins': 34.0, 'title': '🥇牛神'}, {'name': '宋思齐', 'coins': 34.0, 'title': '🥇牛神'}, {'name': '陈幕源', 'coins': 34.0, 'title': '🥇牛神'}, {'name': '张馨月', 'coins': 34.0, 'title': '🥇牛神'}, {'name': '蔓蔓', 'coins': 34.0, 'title': '🥇牛神'}, {'name': '🚀多多', 'coins': 34.0, 'title': '🥇牛神'}, {'name': '杨芷潼', 'coins': 34.0, 'title': '🥇牛神'}, {'name': '孙铮', 'coins': 34.0, 'title': '🥇牛神'}, {'name': '卫承谕', 'coins': 34.0, 'title': '🥇牛神'}, {'name': '生绪珂', 'coins': 34.0, 'title': '🥇牛神'}, {'name': '孟祥振🚀', 'coins': 33.0, 'title': '🥇牛神'}, {'name': '张涵宇', 'coins': 33.0, 'title': '🥇牛神'}, {'name': '孟灏轩', 'coins': 33.0, 'title': '🥇牛神'}, {'name': '煊煊', 'coins': 33.0, 'title': '🥇牛神'}, {'name': '宋一冉', 'coins': 33.0, 'title': '🥇牛神'}, {'name': '齐国骥02', 'coins': 33.0, 'title': '🥇牛神'}, {'name': '嘻嘻', 'coins': 33.0, 'title': '🥇牛神'}, {'name': '王意杰', 'coins': 32.0, 'title': '🥇牛神'}, {'name': '郭羽缘', 'coins': 32.0, 'title': '🥇牛神'}, {'name': '崔皓宸', 'coins': 32.0, 'title': '🥇牛神'}, {'name': '小潘 ⭐', 'coins': 32.0, 'title': '🥇牛神'}, {'name': '刘安然', 'coins': 31.0, 'title': '🥇牛神'}, {'name': '菁菁', 'coins': 31.0, 'title': '🥇牛神'}, {'name': '❤姜旻延', 'coins': 31.0, 'title': '🥇牛神'}, {'name': '慆慆', 'coins': 30.0, 'title': '🥇牛神'}, {'name': '梓童', 'coins': 30.0, 'title': '🥇牛神'}, {'name': '陈炯屹', 'coins': 30.0, 'title': '🥇牛神'}, {'name': '姜蔼洛', 'coins': 30.0, 'title': '🥇牛神'}, {'name': '陈俊玮', 'coins': 30.0, 'title': '🥇牛神'}, {'name': '黄彦铭（皓皓）', 'coins': 30.0, 'title': '🥇牛神'}, {'name': '冯钰航', 'coins': 30.0, 'title': '🥇牛神'}, {'name': '马世峰', 'coins': 30.0, 'title': '🥇牛神'}, {'name': '夏沛林', 'coins': 29.0, 'title': '🥈牛霸'}, {'name': '吴承铮', 'coins': 29.0, 'title': '🥈牛霸'}, {'name': '谢承恩', 'coins': 29.0, 'title': '🥈牛霸'}, {'name': '小恒', 'coins': 29.0, 'title': '🥈牛霸'}, {'name': '李柏慷', 'coins': 28.0, 'title': '🥈牛霸'}, {'name': '宣尹', 'coins': 27.0, 'title': '🥈牛霸'}, {'name': '郝怡然', 'coins': 27.0, 'title': '🥈牛霸'}, {'name': '阁骏', 'coins': 27.0, 'title': '🥈牛霸'}, {'name': '刘滕毅|靖靖', 'coins': 27.0, 'title': '🥈牛霸'}, {'name': '刘誉章', 'coins': 26.0, 'title': '🥈牛霸'}, {'name': '杨烁昕', 'coins': 26.0, 'title': '🥈牛霸'}, {'name': '唐永瀚', 'coins': 25.0, 'title': '🥈牛霸'}, {'name': '田硕宏', 'coins': 24.0, 'title': '🥉牛王'}, {'name': '李雨航', 'coins': 24.0, 'title': '🥉牛王'}, {'name': '朱夏辉/立妍', 'coins': 24.0, 'title': '🥉牛王'}, {'name': '郑凯轩', 'coins': 24.0, 'title': '🥉牛王'}, {'name': '屈引泽⭐', 'coins': 24.0, 'title': '🥉牛王'}, {'name': '宛妍', 'coins': 24.0, 'title': '🥉牛王'}, {'name': '马茜涵', 'coins': 23.0, 'title': '🥉牛王'}, {'name': '何景曦', 'coins': 23.0, 'title': '🥉牛王'}, {'name': '甯佳美', 'coins': 22.0, 'title': '🥉牛王'}, {'name': '狄狄', 'coins': 21.0, 'title': '🥉牛王'}, {'name': '蒋骑隆..', 'coins': 21.0, 'title': '🥉牛王'}, {'name': '洋洋', 'coins': 21.0, 'title': '🥉牛王'}, {'name': '雷', 'coins': 20.0, 'title': '🥉牛王'}, {'name': '叶菲', 'coins': 20.0, 'title': '🥉牛王'}, {'name': '悠悠', 'coins': 18.0, 'title': '🐮小牛'}, {'name': '🏆刘云兮', 'coins': 18.0, 'title': '🐮小牛'}, {'name': '初辰', 'coins': 18.0, 'title': '🐮小牛'}, {'name': '张锦松', 'coins': 18.0, 'title': '🐮小牛'}, {'name': '高涵.', 'coins': 18.0, 'title': '🐮小牛'}, {'name': '陈俊涵', 'coins': 18.0, 'title': '🐮小牛'}, {'name': '骏程', 'coins': 18.0, 'title': '🐮小牛'}, {'name': '高朗晨', 'coins': 18.0, 'title': '🐮小牛'}, {'name': '孙靖贻', 'coins': 18.0, 'title': '🐮小牛'}, {'name': '何星佑', 'coins': 18.0, 'title': '🐮小牛'}, {'name': '博睿', 'coins': 17.0, 'title': '🐮小牛'}, {'name': '方宥杰', 'coins': 17.0, 'title': '🐮小牛'}, {'name': 'W', 'coins': 17.0, 'title': '🐮小牛'}, {'name': '施依辰', 'coins': 16.0, 'title': '🐮小牛'}, {'name': '7叶可可', 'coins': 16.0, 'title': '🐮小牛'}, {'name': '苏甄淇', 'coins': 16.0, 'title': '🐮小牛'}, {'name': '琪琪', 'coins': 16.0, 'title': '🐮小牛'}, {'name': '张怡', 'coins': 15.0, 'title': '🐮小牛'}, {'name': '.肖迪文', 'coins': 15.0, 'title': '🐮小牛'}, {'name': '大宝', 'coins': 15.0, 'title': '🐮小牛'}, {'name': '王若彤', 'coins': 15.0, 'title': '🐮小牛'}, {'name': '王紫铭', 'coins': 15.0, 'title': '🐮小牛'}, {'name': '孔玄熙', 'coins': 15.0, 'title': '🐮小牛'}, {'name': '安安', 'coins': 13.0, 'title': '🐮小牛'}, {'name': '嘉嘉', 'coins': 13.0, 'title': '🐮小牛'}, {'name': '若琪', 'coins': 12.0, 'title': '🐮小牛'}, {'name': '练哲豪3', 'coins': 12.0, 'title': '🐮小牛'}, {'name': '林国帆', 'coins': 12.0, 'title': '🐮小牛'}, {'name': '田景行', 'coins': 10.0, 'title': '🐮小牛'}, {'name': '王语恬', 'coins': 10.0, 'title': '🐮小牛'}, {'name': '史函玉', 'coins': 9.0, 'title': '😴懒牛'}, {'name': '曾珍', 'coins': 9.0, 'title': '😴懒牛'}, {'name': '徐乙文', 'coins': 9.0, 'title': '😴懒牛'}, {'name': '吴禹树', 'coins': 7.0, 'title': '😴懒牛'}, {'name': '王天与', 'coins': 7.0, 'title': '😴懒牛'}, {'name': '张晶晶', 'coins': 6.0, 'title': '😴懒牛'}, {'name': '姜松志', 'coins': 6.0, 'title': '😴懒牛'}, {'name': '杨译宣', 'coins': 4.0, 'title': '😴懒牛'}, {'name': '于子轩', 'coins': 4.0, 'title': '😴懒牛'}, {'name': '杨芮溪', 'coins': 3.0, 'title': '😴懒牛'}, {'name': '杜彬', 'coins': 3.0, 'title': '😴懒牛'}, {'name': 'N陈子墨', 'coins': 3.0, 'title': '😴懒牛'}, {'name': '刘一婷', 'coins': 3.0, 'title': '😴懒牛'}, {'name': '王小叮', 'coins': 3.0, 'title': '😴懒牛'}, {'name': '沈徐涵', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '金川贺', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '宋以诺', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '凌薇', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '聂祥计', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '悠悠', 'coins': 0.0, 'title': '😴懒牛'}, {'name': 'W', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '❀刘宇昕', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '昊昊', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '常博钰', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '张雅晋', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '鄢郎赫奕', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '童垚', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '明轩', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '杨泽坤', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '耿乐乐', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '彩霞满天', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '陈益杨', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '唐果', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '李岳然', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '马茜涵', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '陈宣怡', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '郭钰濛', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '李晨硕。', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '家俊', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '智奕航', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '小李', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '舟舟', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '王凯渤 2', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '刘佳硕', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '宋思齐', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '果果', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '窦窦', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '炫宇', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '侯晓硕', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '关博文', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '晨钧。', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '孔宇阳', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '涂嘉晋', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '吴心俣。', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '徐彦博~', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '昊辰', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '彭泠月', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '张铭凯', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '上官子松', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '姚乐', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '赵梓豪', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '李文锐', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '金柯', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '邸睿哲', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '小帆', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '铃铛', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '皓皓', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '好好', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '陆瑾辰。', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '姜欣言。', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '茯苓', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '浅浅', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '罗嘉恒。', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '宝贝', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '刘佩静', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '祝欣妍', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '祁嘉熙', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '马潇迪', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '周鑫懿。', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '王辰灏', 'coins': 0.0, 'title': '😴懒牛'}, {'name': '肖雨泽。', 'coins': 0.0, 'title': '😴懒牛'}];
+
+        // 根据姓名查找用户
+        function findUser(name) {
+            if (!name || !studentData || studentData.length === 0) {
+                return null;
+            }
+
+            // 精确匹配
+            let user = studentData.find(item => item.name === name);
+            if (user) return user;
+
+            // 模糊匹配（包含关系）
+            user = studentData.find(item => item.name.includes(name));
+            if (user) return user;
+
+            // 开头匹配
+            user = studentData.find(item => item.name.startsWith(name));
+            if (user) return user;
+
+            return null;
+        }
+
+        // 显示加载状态
+        function showLoading() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('result').style.display = 'none';
+        }
+
+        // 隐藏加载状态
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+        }
+
+        // 显示结果
+        function showResult(user, isFound, searchedName) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+
+            if (isFound && user) {
+                resultDiv.className = 'result success';
+                resultDiv.innerHTML = `
+                    <h2>查询结果</h2>
+                    <p><strong>姓名：</strong>${user.name}</p>
+                    <p><strong>牛神币数量：</strong><span class="coins">${user.coins} 枚</span></p>
+                    <p><strong>称号：</strong><span class="title">${user.title}</span></p>
+                `;
+            } else {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `
+                    <h2>未找到</h2>
+                    <p>抱歉，未找到姓名为 "${searchedName}" 的记录。</p>
+                    <p>请检查姓名是否正确，或联系管理员。</p>
+                `;
+            }
+        }
+
+        // 搜索函数
+        function search() {
+            const name = document.getElementById('nameInput').value.trim();
+            if (!name) {
+                alert('请输入姓名');
+                return;
+            }
+
+            showLoading();
+
+            // 模拟网络延迟
+            setTimeout(() => {
+                const user = findUser(name);
+                hideLoading();
+                showResult(user, !!user, name);
+            }, 300);
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 搜索按钮事件
+            document.getElementById('searchBtn').addEventListener('click', search);
+
+            // 回车键搜索
+            document.getElementById('nameInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    search();
+                }
+            });
+
+            // 如果URL中有参数，自动查询
+            const urlParams = new URLSearchParams(window.location.search);
+            const nameParam = urlParams.get('name');
+            if (nameParam) {
+                document.getElementById('nameInput').value = nameParam;
+                setTimeout(() => {
+                    search();
+                }, 500);
+            }
+        });
+    </script>
+</body>
+</html>
